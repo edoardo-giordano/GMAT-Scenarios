@@ -6,31 +6,8 @@ from src.script_tools import *
 from src.astrodynamics import jd_from_date
 from S02_LEOP.leop_config import epoch, stations, nominal_state_GTO
 
-# GS dictionary
-# note: lat in [-90, 90] deg
-#       lon in [0, 360] deg
-# ground_stations = {
-#     # "Burum":     {"lat": 53.271, "lon": 6.212,  "alt": 0.001, "min_elevation": 5},
-#     "Betzdirf": {"lat": 49.688, "lon": 6.350, "alt": 0.320, "min_elevation": 5},
-#     "Fucino":   {"lat": 41.9766, "lon": 13.6029, "alt": 0.650, "min_elevation": 5},
-#     "Perth": {"lat": -31.802, "lon": 115.885, "alt": 0.022, "min_elevation": 5},
-#     "Paumalu": {"lat": 21.670, "lon": 201.967, "alt": 0.16, "min_elevation": 5}
-# }
 
-# Nominal state for a GTO (Ariane 6)
-# RAAN is chosen
-# TA is assumed low, injection near periapsis
-
-# nominal_state_GTO = {
-#     "SMA" : 24396,                                                                          # [km]  semi-major axis
-#     "ECC" : 0.7283,                                                                         # [ ]   eccentricity
-#     "INC" : 6,                                                                              # [deg] inclination
-#     "RAAN": 20,                                                                             # [deg] RAAN
-#     "AOP" : 178,                                                                            # [deg] argument of periapsis
-#     "TA"  : 5                                                                               # [deg] true anomaly
-# }
-
-def gen_script(state0, start_date, ground_stations, template_path, output_script_path):
+def gen_script(state0, start_date, ground_stations, template_path, template_sim_path, sim_flag, output_script_path):
     '''This function generates a GMAT script ready to be run in the GUI'''
 
 
@@ -55,10 +32,13 @@ def gen_script(state0, start_date, ground_stations, template_path, output_script
 
     #### ----- Find and replace the placeholder in the gmat template 
 
-    template = Path(template_path).read_text()
-    
-    gs_block, observers_list = build_all_ground_stations(ground_stations)
-    observers_list_GT = observers_list.rstrip("}") + ", MySat}"
+    if sim_flag:
+        template = Path(template_sim_path).read_text()
+    else:
+        template = Path(template_path).read_text()
+
+    gs_block, observers_list = build_all_ground_stations(ground_stations, for_sim=sim_flag)
+    observers_list_GT = observers_list.rstrip("}") + ", MySat}"                                 # for the Ground Track
     
     filled = (
         template
@@ -78,6 +58,20 @@ def gen_script(state0, start_date, ground_stations, template_path, output_script
     
     Path(output_script_path).write_text(filled)
 
+    if sim_flag:
+        gmd_filepath = output_dir + "Sat_ground_range_and_doppler_measurements" + str(int(float(mt0_GMAT_str))) + ".gmd"
+        gs_sim_data_block = build_add_to_GSsimData(ground_stations)
+        final_time = str(float(mt0_GMAT_str) + 1)
+        template = Path(output_script_path).read_text()
+        filled = (
+            template
+            .replace("{{GMD_FILEPATH}}", repr(gmd_filepath))
+            .replace("{{ADD_GS_TO_SIMDATA}}", gs_sim_data_block)
+            .replace("{{FINAL_TIME}}", repr(final_time))
+        )
+        Path(output_script_path).write_text(filled)
+
+
     
 if __name__ == "__main__":
     gen_script(
@@ -85,5 +79,7 @@ if __name__ == "__main__":
         start_date=epoch,
         ground_stations=stations,
         template_path=r"./S02_LEOP/gmat_files/leop_template.script",
+        template_sim_path=r"./S02_LEOP/gmat_files/leop_sim_template.script",
+        sim_flag=True,
         output_script_path="./S02_LEOP/gmat_files/generated/"
     )

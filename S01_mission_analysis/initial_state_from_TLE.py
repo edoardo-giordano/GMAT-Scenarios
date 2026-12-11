@@ -50,7 +50,7 @@ def generate_script_from_tle(tle_file, template_path, output_script_path, start_
 
     #### ----- Find and replace the placeholder in the gmat template 
 
-    gs_block, observers_list = build_all_ground_stations(ground_stations)
+    gs_block, observers_list = build_all_ground_stations(ground_stations, for_sim=False)
     observers_list_GT = observers_list.rstrip("}") + ", MySat}"
 
     filled = (
