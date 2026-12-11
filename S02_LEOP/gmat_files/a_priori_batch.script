@@ -1,0 +1,375 @@
+% Script for Orbit Determination
+
+
+%----------------------------------------
+%---------- User-Modified Default Celestial Bodies
+%----------------------------------------
+
+Earth.EquatorialRadius = 6378.1366;
+Earth.Flattening = 0.00335281310845547;
+
+%----------------------------------------
+%---------- Spacecraft
+%----------------------------------------
+
+Create Spacecraft MySat;
+MySat.DateFormat = UTCModJulian;
+%MySat.Epoch = '{{EPOCH}}';
+MySat.Epoch = '31013.5000010817';
+MySat.CoordinateSystem = EarthMJ2000Eq;
+MySat.DisplayStateType = Keplerian;
+%MySat.SMA = {{SMA}};
+MySat.SMA = 24393; % 24396
+%MySat.ECC = {{ECC}};
+MySat.ECC = 0.7280000000000002; % 0.72830
+%MySat.INC = {{INC}};
+MySat.INC = 5.800000000000243; % 6
+%MySat.RAAN = {{RAAN}};
+MySat.RAAN = 19.00000000000011; % 20
+%MySat.AOP = {{AOP}};
+MySat.AOP = 177.9999999999999;
+%MySat.TA = {{TA}};
+MySat.TA = 4.999999999999992;
+MySat.DryMass = 850;
+MySat.Cd = 2.2;
+MySat.Cr = 1.8;
+MySat.DragArea = 15;
+MySat.SRPArea = 1;
+MySat.SPADDragScaleFactor = 1;
+MySat.SPADSRPScaleFactor = 1;
+MySat.AtmosDensityScaleFactor = 1;
+MySat.ExtendedMassPropertiesModel = 'None';
+MySat.NAIFId = -100303;
+MySat.NAIFIdReferenceFrame = -123456789;
+MySat.OrbitColor = Red;
+MySat.TargetColor = Teal;
+MySat.OrbitErrorCovariance = [ 1e+70 0 0 0 0 0 ; 0 1e+70 0 0 0 0 ; 0 0 1e+70 0 0 0 ; 0 0 0 1e+70 0 0 ; 0 0 0 0 1e+70 0 ; 0 0 0 0 0 1e+70 ];
+MySat.CdSigma = 1e+70;
+MySat.CrSigma = 1e+70;
+MySat.Id = 'SatId';
+MySat.Attitude = CoordinateSystemFixed;
+MySat.SPADSRPInterpolationMethod = Bilinear;
+MySat.SPADSRPScaleFactorSigma = 1e+70;
+MySat.SPADDragInterpolationMethod = Bilinear;
+MySat.SPADDragScaleFactorSigma = 1e+70;
+MySat.AtmosDensityScaleFactorSigma = 1e+70;
+MySat.AddHardware = {SatTransponder, HGA};
+MySat.SolveFors = {'KeplerianState'};
+MySat.ModelFile = '../data/vehicle/models/aura.3ds';
+MySat.ModelOffsetX = 0;
+MySat.ModelOffsetY = 0;
+MySat.ModelOffsetZ = 0;
+MySat.ModelRotationX = 0;
+MySat.ModelRotationY = 0;
+MySat.ModelRotationZ = 0;
+MySat.ModelScale = 3;
+MySat.AttitudeDisplayStateType = 'Quaternion';
+MySat.AttitudeRateDisplayStateType = 'AngularVelocity';
+MySat.AttitudeCoordinateSystem = EarthMJ2000Eq;
+MySat.EulerAngleSequence = '321';
+
+
+%----------------------------------------
+%----  Spacecraft electronics. 
+%----------------------------------------
+
+Create Antenna HGA;
+HGA.DirectionX = 1;
+HGA.DirectionY = 0;
+HGA.DirectionZ = 0;
+HGA.SecondDirectionX = 0;
+HGA.SecondDirectionY = 1;
+HGA.SecondDirectionZ = 0;
+HGA.HWOriginInBCSX = 0;
+HGA.HWOriginInBCSY = 0;
+HGA.HWOriginInBCSZ = 0;
+HGA.FieldOfView = UndefinedFieldOfView;
+
+Create Transponder SatTransponder;
+SatTransponder.DirectionX = 1;
+SatTransponder.DirectionY = 0;
+SatTransponder.DirectionZ = 0;
+SatTransponder.SecondDirectionX = 0;
+SatTransponder.SecondDirectionY = 1;
+SatTransponder.SecondDirectionZ = 0;
+SatTransponder.HWOriginInBCSX = 0;
+SatTransponder.HWOriginInBCSY = 0;
+SatTransponder.HWOriginInBCSZ = 0;
+SatTransponder.FieldOfView = UndefinedFieldOfView;
+SatTransponder.HardwareDelay = 1e-06;      %in seconds
+SatTransponder.PrimaryAntenna = HGA;
+SatTransponder.TurnAroundRatio = '880/749';
+
+%---------------------------------------------------------------------
+%----  Create and configure the Ground Station and related parameters
+%---------------------------------------------------------------------
+
+%  Ground Station electronics. 
+
+Create Antenna GroundAntenna;
+GroundAntenna.DirectionX = 1;
+GroundAntenna.DirectionY = 0;
+GroundAntenna.DirectionZ = 0;
+GroundAntenna.SecondDirectionX = 0;
+GroundAntenna.SecondDirectionY = 1;
+GroundAntenna.SecondDirectionZ = 0;
+GroundAntenna.HWOriginInBCSX = 0;
+GroundAntenna.HWOriginInBCSY = 0;
+GroundAntenna.HWOriginInBCSZ = 0;
+GroundAntenna.FieldOfView = UndefinedFieldOfView;
+
+Create Transmitter GroundTransmitter;
+GroundTransmitter.DirectionX = 1;
+GroundTransmitter.DirectionY = 0;
+GroundTransmitter.DirectionZ = 0;
+GroundTransmitter.SecondDirectionX = 0;
+GroundTransmitter.SecondDirectionY = 1;
+GroundTransmitter.SecondDirectionZ = 0;
+GroundTransmitter.HWOriginInBCSX = 0;
+GroundTransmitter.HWOriginInBCSY = 0;
+GroundTransmitter.HWOriginInBCSZ = 0;
+GroundTransmitter.FieldOfView = UndefinedFieldOfView;
+
+
+GroundTransmitter.PrimaryAntenna = GroundAntenna;
+GroundTransmitter.Frequency = 2067.5; % MHz
+GroundTransmitter.FrequencyBand = 'None';
+GroundTransmitter.FrequencyBias = [ 0 ];
+GroundTransmitter.FrequencyBiasSigma = [ 1e+70 ];
+GroundTransmitter.ReferenceEpoch = 'FromSpacecraft';
+GroundTransmitter.EpochFormat = 'TAIModJulian';
+
+Create Receiver GroundReceiver;
+GroundReceiver.DirectionX = 1;
+GroundReceiver.DirectionY = 0;
+GroundReceiver.DirectionZ = 0;
+GroundReceiver.SecondDirectionX = 0;
+GroundReceiver.SecondDirectionY = 1;
+GroundReceiver.SecondDirectionZ = 0;
+GroundReceiver.HWOriginInBCSX = 0;
+GroundReceiver.HWOriginInBCSY = 0;
+GroundReceiver.HWOriginInBCSZ = 0;
+GroundReceiver.FieldOfView = UndefinedFieldOfView;
+GroundReceiver.PrimaryAntenna = GroundAntenna;
+GroundReceiver.Id = '0';
+
+
+%----------------------------------------
+%---------- GroundStations
+%----------------------------------------
+
+% Ground Stations
+
+Create GroundStation Betzdirf;
+Betzdirf.OrbitColor = Thistle;
+Betzdirf.TargetColor = DarkGray;
+Betzdirf.CentralBody = Earth;
+Betzdirf.StateType = Spherical;
+Betzdirf.HorizonReference = Ellipsoid;
+Betzdirf.Location1 = 49.688;
+Betzdirf.Location2 = 6.35;
+Betzdirf.Location3 = 0.32;
+Betzdirf.Id = '22222';
+Betzdirf.AddHardware = {GroundTransmitter, GroundAntenna, GroundReceiver};
+Betzdirf.IonosphereModel = 'IRI2007';
+Betzdirf.TroposphereModel = 'HopfieldSaastamoinen';
+Betzdirf.DataSource = 'Constant';
+Betzdirf.Temperature = 295.1;
+Betzdirf.Pressure = 1013.5;
+Betzdirf.Humidity = 55;
+Betzdirf.MinimumElevationAngle = 5;
+
+Betzdirf.ErrorModels = {GroundRange, GroundDoppler};
+
+Create GroundStation Fucino;
+Fucino.OrbitColor = Thistle;
+Fucino.TargetColor = DarkGray;
+Fucino.CentralBody = Earth;
+Fucino.StateType = Spherical;
+Fucino.HorizonReference = Ellipsoid;
+Fucino.Location1 = 41.9766;
+Fucino.Location2 = 13.6029;
+Fucino.Location3 = 0.65;
+Fucino.Id = '33333';
+Fucino.AddHardware = {GroundTransmitter, GroundAntenna, GroundReceiver};
+Fucino.IonosphereModel = 'IRI2007';
+Fucino.TroposphereModel = 'HopfieldSaastamoinen';
+Fucino.DataSource = 'Constant';
+Fucino.Temperature = 295.1;
+Fucino.Pressure = 1013.5;
+Fucino.Humidity = 55;
+Fucino.MinimumElevationAngle = 5;
+Fucino.ErrorModels = {GroundRange, GroundDoppler};
+
+Create GroundStation Perth;
+Perth.OrbitColor = Thistle;
+Perth.TargetColor = DarkGray;
+Perth.CentralBody = Earth;
+Perth.StateType = Spherical;
+Perth.HorizonReference = Ellipsoid;
+Perth.Location1 = -31.802;
+Perth.Location2 = 115.885;
+Perth.Location3 = 0.022;
+Perth.Id = '44444';
+Perth.AddHardware = {GroundTransmitter, GroundAntenna, GroundReceiver};
+Perth.IonosphereModel = 'IRI2007';
+Perth.TroposphereModel = 'HopfieldSaastamoinen';
+Perth.DataSource = 'Constant';
+Perth.Temperature = 295.1;
+Perth.Pressure = 1013.5;
+Perth.Humidity = 55;
+Perth.MinimumElevationAngle = 5;
+Perth.ErrorModels = {GroundRange, GroundDoppler};
+
+Create GroundStation Paumalu;
+Paumalu.OrbitColor = Thistle;
+Paumalu.TargetColor = DarkGray;
+Paumalu.CentralBody = Earth;
+Paumalu.StateType = Spherical;
+Paumalu.HorizonReference = Ellipsoid;
+Paumalu.Location1 = 21.67;
+Paumalu.Location2 = 201.967;
+Paumalu.Location3 = 0.16;
+Paumalu.Id = '55555';
+Paumalu.AddHardware = {GroundTransmitter, GroundAntenna, GroundReceiver};
+Paumalu.IonosphereModel = 'IRI2007';
+Paumalu.TroposphereModel = 'HopfieldSaastamoinen';
+Paumalu.DataSource = 'Constant';
+Paumalu.Temperature = 295.1;
+Paumalu.Pressure = 1013.5;
+Paumalu.Humidity = 55;
+Paumalu.MinimumElevationAngle = 5;
+Paumalu.ErrorModels = {GroundRange, GroundDoppler};
+
+
+%----------------------------------------
+%---------- ForceModels and Propagators
+%----------------------------------------
+
+Create ForceModel DefaultProp_ForceModel;
+DefaultProp_ForceModel.CentralBody = Earth;
+DefaultProp_ForceModel.PrimaryBodies = {Earth};
+DefaultProp_ForceModel.SRP = On;
+DefaultProp_ForceModel.RelativisticCorrection = Off;
+DefaultProp_ForceModel.ErrorControl = None;
+DefaultProp_ForceModel.GravityField.Earth.Degree = 20;
+DefaultProp_ForceModel.GravityField.Earth.Order = 20;
+DefaultProp_ForceModel.GravityField.Earth.StmLimit = 100;
+DefaultProp_ForceModel.GravityField.Earth.PotentialFile = 'JGM2.cof';
+DefaultProp_ForceModel.GravityField.Earth.TideModel = 'None';
+DefaultProp_ForceModel.SRP.Flux = 1367;
+DefaultProp_ForceModel.SRP.SRPModel = Spherical;
+DefaultProp_ForceModel.SRP.Nominal_Sun = 149597870.691;
+DefaultProp_ForceModel.Drag.AtmosphereModel = JacchiaRoberts;
+DefaultProp_ForceModel.Drag.HistoricWeatherSource = 'ConstantFluxAndGeoMag';
+DefaultProp_ForceModel.Drag.PredictedWeatherSource = 'ConstantFluxAndGeoMag';
+DefaultProp_ForceModel.Drag.CSSISpaceWeatherFile = 'SpaceWeather-All-v1.2.txt';
+DefaultProp_ForceModel.Drag.SchattenFile = 'SchattenPredict.txt';
+DefaultProp_ForceModel.Drag.F107 = 150;
+DefaultProp_ForceModel.Drag.F107A = 150;
+DefaultProp_ForceModel.Drag.MagneticIndex = 3;
+DefaultProp_ForceModel.Drag.SchattenErrorModel = 'Nominal';
+DefaultProp_ForceModel.Drag.SchattenTimingModel = 'NominalCycle';
+DefaultProp_ForceModel.Drag.DragModel = 'Spherical';
+
+%----------------------------------------
+%---------- Propagators
+%----------------------------------------
+
+Create Propagator DefaultProp;
+DefaultProp.FM = DefaultProp_ForceModel;
+DefaultProp.Type = RungeKutta89;
+DefaultProp.InitialStepSize = 30;
+DefaultProp.Accuracy = 9.999999999999999e-12;
+DefaultProp.MinStep = 0;
+DefaultProp.MaxStep = 10;
+DefaultProp.MaxStepAttempts = 50;
+DefaultProp.StopIfAccuracyIsViolated = true;
+
+%----------------------------------------
+%---------- ErrorModels
+%----------------------------------------
+
+%   Create Ground station error models
+
+Create ErrorModel GroundRange;
+GroundRange.Type = 'Range';
+GroundRange.NoiseSigma = 3;  % random noise: 3m
+GroundRange.Bias = 0;
+GroundRange.BiasSigma = 1e+70;
+
+Create ErrorModel GroundDoppler;
+GroundDoppler.Type = 'RangeRate';
+GroundDoppler.NoiseSigma = 0.001;
+GroundDoppler.Bias = 0;
+GroundDoppler.BiasSigma = 1e+70;
+
+%----------------------------------------
+%---------- MeasurementModels
+%----------------------------------------
+
+%-------------------------------------------------------------------
+%----  Define the types of measurements to be simulated
+%-------------------------------------------------------------------
+
+Create TrackingFileSet GroundSimData;
+
+% GS and data type configuration
+
+GroundSimData.AddTrackingConfig = {'{{Fucino,MySat,Fucino},Range,RangeRate}', '{{Perth,MySat,Perth},Range,RangeRate}', '{{Paumalu,MySat,Paumalu},Range,RangeRate}', '{{Betzdirf,MySat,Betzdirf},Range,RangeRate}'};
+
+GroundSimData.FileName = {'Sat_ground_range_and_doppler_measurements.gmd'};
+
+GroundSimData.UseLightTime = true;
+GroundSimData.UseRelativityCorrection = true;
+GroundSimData.UseETminusTAI = true;
+GroundSimData.AberrationCorrection = 'None';
+GroundSimData.SimRangeModuloConstant = 1e+18;
+GroundSimData.SimDopplerCountInterval = 1;
+GroundSimData.SimTDRSSmarId = 1;
+GroundSimData.SimTDRSTrackerType = 0;
+GroundSimData.TimeGapForPassBreak = 1e+70;
+GroundSimData.MinHeightOfRayPath = 500;
+GroundSimData.MaxCentralAngleOfRayPath = 70;
+
+%----------------------------------------
+%---------- Batch Estimator
+%----------------------------------------
+
+
+Create BatchEstimator bat;
+bat.ShowProgress = true;
+bat.ReportStyle = Normal;
+bat.ReportFile = 'Orbit_determination.report';
+bat.MaximumIterations = 10;
+bat.Measurements = {GroundSimData};
+bat.Propagator = DefaultProp
+bat.EstimationEpochFormat = 'FromParticipants';
+bat.ShowAllResiduals = On;
+bat.AbsoluteTol = 0.001;
+bat.RelativeTol = 0.0001;
+bat.UseInitialCovariance = false;
+bat.InversionAlgorithm = 'Internal';
+bat.MaxConsecutiveDivergences = 3;
+bat.ResetBestRMSIfDiverging = false;
+bat.FreezeMeasurementEditing = false;
+bat.FreezeIteration = 4;
+bat.OLSEInitialRMSSigma = 10000;
+bat.OLSEMultiplicativeConstant = 3;
+bat.OLSEAdditiveConstant = 0;
+bat.OLSEUseRMSP = true;
+bat.UseInnerLoopEditing = false;
+bat.ILSEMultiplicativeConstant = 3;
+bat.ILSEMaximumIterations = 15;
+
+
+%----------------------------------------
+%---------- Mission Sequence
+%----------------------------------------
+
+
+
+BeginMissionSequence;
+
+RunEstimator bat;
+Propagate DefaultProp(MySat) {MySat.ElapsedDays = 1.0};

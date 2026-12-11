@@ -5,7 +5,7 @@ from src.ground_stations import ground_stations_data
 
 # --- Injection epoch (UTC) ---
 year    = 2026
-month   = 9
+month   = 3
 day     = 30
 hour    = 00
 min     = 00
@@ -22,7 +22,7 @@ def t0_gmat_str() -> str:
     return T0.strftime("%d %b %Y %H:%M:%S.%f")[:-3]   # es. "05 Nov 2026 00:00:00.000"
 
 # --- Ground stations in this scenario ---
-station_names = ["Betzdirf", "Fucino", "Perth", "Paumalu"]
+station_names = ["Betzdorf", "Fucino", "Perth", "Paumalu"]
 stations = {name: ground_stations_data[name] for name in station_names}
 
 # --- Nominal state from Ariane 6 GTO injection ---

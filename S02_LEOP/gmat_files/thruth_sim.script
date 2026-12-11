@@ -1,0 +1,313 @@
+% Script for thruth state and simulation
+
+
+%----------------------------------------
+%---------- User-Modified Default Celestial Bodies
+%----------------------------------------
+
+Earth.EquatorialRadius = 6378.1366;
+Earth.Flattening = 0.00335281310845547;
+
+%----------------------------------------
+%---------- Spacecraft
+%----------------------------------------
+
+Create Spacecraft MySat;
+MySat.DateFormat = UTCModJulian;
+%MySat.Epoch = '{{EPOCH}}';
+MySat.Epoch = '31013.5000010817';
+MySat.CoordinateSystem = EarthMJ2000Eq;
+MySat.DisplayStateType = Keplerian;
+%MySat.SMA = {{SMA}};
+MySat.SMA = 24396.00000000001;
+%MySat.ECC = {{ECC}};
+MySat.ECC = 0.7283000000000002;
+%MySat.INC = {{INC}};
+MySat.INC = 6.000000000000026;
+%MySat.RAAN = {{RAAN}};
+MySat.RAAN = 20.00000000000001;
+%MySat.AOP = {{AOP}};
+MySat.AOP = 178.0000000000001;
+%MySat.TA = {{TA}};
+MySat.TA = 4.999999999999992;
+MySat.DryMass = 850;
+MySat.Cd = 2.2;
+MySat.Cr = 1.8;
+MySat.DragArea = 15;
+MySat.SRPArea = 1;
+MySat.SPADDragScaleFactor = 1;
+MySat.SPADSRPScaleFactor = 1;
+MySat.AtmosDensityScaleFactor = 1;
+MySat.ExtendedMassPropertiesModel = 'None';
+MySat.NAIFId = -100303;
+MySat.NAIFIdReferenceFrame = -123456789;
+MySat.OrbitColor = Red;
+MySat.TargetColor = Teal;
+MySat.OrbitErrorCovariance = [ 1e+70 0 0 0 0 0 ; 0 1e+70 0 0 0 0 ; 0 0 1e+70 0 0 0 ; 0 0 0 1e+70 0 0 ; 0 0 0 0 1e+70 0 ; 0 0 0 0 0 1e+70 ];
+MySat.CdSigma = 1e+70;
+MySat.CrSigma = 1e+70;
+MySat.Id = 'SatId';
+MySat.Attitude = CoordinateSystemFixed;
+MySat.SPADSRPInterpolationMethod = Bilinear;
+MySat.SPADSRPScaleFactorSigma = 1e+70;
+MySat.SPADDragInterpolationMethod = Bilinear;
+MySat.SPADDragScaleFactorSigma = 1e+70;
+MySat.AtmosDensityScaleFactorSigma = 1e+70;
+MySat.AddHardware = {HGA, SatTransponder};
+MySat.ModelFile = '../data/vehicle/models/aura.3ds';
+MySat.ModelOffsetX = 0;
+MySat.ModelOffsetY = 0;
+MySat.ModelOffsetZ = 0;
+MySat.ModelRotationX = 0;
+MySat.ModelRotationY = 0;
+MySat.ModelRotationZ = 0;
+MySat.ModelScale = 3;
+MySat.AttitudeDisplayStateType = 'Quaternion';
+MySat.AttitudeRateDisplayStateType = 'AngularVelocity';
+MySat.AttitudeCoordinateSystem = EarthMJ2000Eq;
+MySat.EulerAngleSequence = '321';
+
+%----------------------------------------
+%----  Spacecraft electronics. 
+%----------------------------------------
+
+Create Antenna HGA;
+Create Transponder SatTransponder;
+
+SatTransponder.HardwareDelay = 1e-06;     %in seconds
+SatTransponder.PrimaryAntenna = HGA;
+SatTransponder.TurnAroundRatio = '880/749';
+
+%---------------------------------------------------------------------
+%----  Create and configure the Ground Station and related parameters
+%---------------------------------------------------------------------
+
+%  Ground Station electronics. 
+
+Create Antenna GroundAntenna;
+Create Transmitter GroundTransmitter;
+Create Receiver GroundReceiver;
+
+GroundTransmitter.PrimaryAntenna = GroundAntenna;
+GroundTransmitter.Frequency = 2067.5; % MHz
+GroundReceiver.PrimaryAntenna = GroundAntenna;
+
+%----------------------------------------
+%---------- GroundStations
+%----------------------------------------
+
+% Ground Stations
+
+Create GroundStation Betzdorf;
+Betzdorf.OrbitColor = Thistle;
+Betzdorf.TargetColor = DarkGray;
+Betzdorf.CentralBody = Earth;
+Betzdorf.StateType = Spherical;
+Betzdorf.HorizonReference = Ellipsoid;
+Betzdorf.Location1 = 49.688;
+Betzdorf.Location2 = 6.35;
+Betzdorf.Location3 = 0.32;
+Betzdorf.Id = '22222';
+Betzdorf.AddHardware = {GroundTransmitter, GroundAntenna, GroundReceiver};
+Betzdorf.IonosphereModel = 'IRI2007';
+Betzdorf.TroposphereModel = 'HopfieldSaastamoinen';
+Betzdorf.MinimumElevationAngle = 5;
+Betzdorf.ErrorModels = {GroundRange, GroundDoppler};
+
+Create GroundStation Fucino;
+Fucino.OrbitColor = Thistle;
+Fucino.TargetColor = DarkGray;
+Fucino.CentralBody = Earth;
+Fucino.StateType = Spherical;
+Fucino.HorizonReference = Ellipsoid;
+Fucino.Location1 = 41.9766;
+Fucino.Location2 = 13.6029;
+Fucino.Location3 = 0.65;
+Fucino.Id = '33333';
+Fucino.AddHardware = {GroundTransmitter, GroundAntenna, GroundReceiver};
+Fucino.IonosphereModel = 'IRI2007';
+Fucino.TroposphereModel = 'HopfieldSaastamoinen';
+Fucino.MinimumElevationAngle = 5;
+
+Fucino.ErrorModels = {GroundRange, GroundDoppler};
+
+Create GroundStation Perth;
+Perth.OrbitColor = Thistle;
+Perth.TargetColor = DarkGray;
+Perth.CentralBody = Earth;
+Perth.StateType = Spherical;
+Perth.HorizonReference = Ellipsoid;
+Perth.Location1 = -31.802;
+Perth.Location2 = 115.885;
+Perth.Location3 = 0.022;
+Perth.Id = '44444';
+Perth.AddHardware = {GroundTransmitter, GroundAntenna, GroundReceiver};
+Perth.IonosphereModel = 'IRI2007';
+Perth.TroposphereModel = 'HopfieldSaastamoinen';
+Perth.MinimumElevationAngle = 5;
+Perth.ErrorModels = {GroundRange, GroundDoppler};
+
+Create GroundStation Paumalu;
+Paumalu.OrbitColor = Thistle;
+Paumalu.TargetColor = DarkGray;
+Paumalu.CentralBody = Earth;
+Paumalu.StateType = Spherical;
+Paumalu.HorizonReference = Ellipsoid;
+Paumalu.Location1 = 21.67;
+Paumalu.Location2 = 201.967;
+Paumalu.Location3 = 0.16;
+Paumalu.Id = '55555';
+Paumalu.AddHardware = {GroundTransmitter, GroundAntenna, GroundReceiver};
+Paumalu.IonosphereModel = 'IRI2007';
+Paumalu.TroposphereModel = 'HopfieldSaastamoinen';
+Paumalu.MinimumElevationAngle = 5;
+Paumalu.ErrorModels = {GroundRange, GroundDoppler};
+
+
+%----------------------------------------
+%---------- ForceModels and Propagators
+%----------------------------------------
+
+Create ForceModel DefaultProp_ForceModel;
+DefaultProp_ForceModel.CentralBody = Earth;
+DefaultProp_ForceModel.PrimaryBodies = {Earth};
+DefaultProp_ForceModel.SRP = On;
+DefaultProp_ForceModel.RelativisticCorrection = Off;
+DefaultProp_ForceModel.ErrorControl = None;
+DefaultProp_ForceModel.GravityField.Earth.Degree = 20;
+DefaultProp_ForceModel.GravityField.Earth.Order = 20;
+DefaultProp_ForceModel.GravityField.Earth.StmLimit = 100;
+DefaultProp_ForceModel.GravityField.Earth.PotentialFile = 'JGM2.cof';
+DefaultProp_ForceModel.GravityField.Earth.TideModel = 'None';
+DefaultProp_ForceModel.Drag.AtmosphereModel = JacchiaRoberts;
+DefaultProp_ForceModel.Drag.HistoricWeatherSource = 'ConstantFluxAndGeoMag';
+DefaultProp_ForceModel.Drag.PredictedWeatherSource = 'ConstantFluxAndGeoMag';
+DefaultProp_ForceModel.Drag.CSSISpaceWeatherFile = 'SpaceWeather-All-v1.2.txt';
+DefaultProp_ForceModel.Drag.SchattenFile = 'SchattenPredict.txt';
+DefaultProp_ForceModel.Drag.F107 = 150;
+DefaultProp_ForceModel.Drag.F107A = 150;
+DefaultProp_ForceModel.Drag.MagneticIndex = 3;
+DefaultProp_ForceModel.Drag.SchattenErrorModel = 'Nominal';
+DefaultProp_ForceModel.Drag.SchattenTimingModel = 'NominalCycle';
+DefaultProp_ForceModel.Drag.DragModel = 'Spherical';
+DefaultProp_ForceModel.SRP.Flux = 1367;
+DefaultProp_ForceModel.SRP.SRPModel = Spherical;
+DefaultProp_ForceModel.SRP.Nominal_Sun = 149597870.691;
+
+%----------------------------------------
+%---------- Propagators
+%----------------------------------------
+
+Create Propagator DefaultProp;
+DefaultProp.FM = DefaultProp_ForceModel;
+DefaultProp.Type = RungeKutta89;
+DefaultProp.InitialStepSize = 30;
+DefaultProp.Accuracy = 9.999999999999999e-12;
+DefaultProp.MinStep = 0;
+DefaultProp.MaxStep = 10;
+DefaultProp.MaxStepAttempts = 50;
+DefaultProp.StopIfAccuracyIsViolated = true;
+
+%----------------------------------------
+%---------- ErrorModels
+%----------------------------------------
+
+%   Create Ground station error models
+Create ErrorModel GroundRange;
+GroundRange.Type = 'Range';
+GroundRange.NoiseSigma = 3;  % random noise: 3m
+GroundRange.Bias = 0;
+GroundRange.BiasSigma = 1e+70;
+
+Create ErrorModel GroundDoppler;
+GroundDoppler.Type = 'RangeRate';
+GroundDoppler.NoiseSigma = 0.001;
+GroundDoppler.Bias = 0;
+GroundDoppler.BiasSigma = 1e+70;
+
+%----------------------------------------
+%---------- MeasurementModels
+%----------------------------------------
+
+%-------------------------------------------------------------------
+%----  Define the types of measurements to be simulated
+%-------------------------------------------------------------------
+
+Create TrackingFileSet GroundSimData;
+
+% GS and data type configuration
+
+GroundSimData.AddTrackingConfig = {{Fucino,MySat,Fucino},Range,RangeRate}; 
+GroundSimData.AddTrackingConfig = {{Perth,MySat,Perth},Range,RangeRate};
+GroundSimData.AddTrackingConfig = {{Paumalu,MySat,Paumalu},Range,RangeRate};
+GroundSimData.AddTrackingConfig = {{Betzdorf,MySat,Betzdorf},Range,RangeRate};
+
+GroundSimData.FileName = {'Sat_ground_range_and_doppler_measurements.gmd'};
+
+GroundSimData.UseLightTime = true;
+GroundSimData.UseRelativityCorrection = true;
+GroundSimData.UseETminusTAI = true;
+
+
+%-------------------------------------------------------------------
+%----  Create and configure Simulator object
+%-------------------------------------------------------------------
+
+Create Simulator Sim;
+Sim.AddData = {GroundSimData};
+Sim.Propagator = DefaultProp;
+Sim.EpochFormat = UTCModJulian;
+Sim.InitialEpoch = '31013.5000010817';
+Sim.FinalEpoch = '31014.5000010817';
+Sim.MeasurementTimeStep = 600;
+Sim.AddNoise = On;
+
+%----------------------------------------
+%---------- EventLocators
+%----------------------------------------
+
+Create EclipseLocator EclipseLocator1;
+EclipseLocator1.Spacecraft = MySat;
+EclipseLocator1.Filename = 'C:\\Users\\giord\\Documents\\Progetti\\GMAT_scenarios\\GMAT-Scenarios\\S02_LEOP\\output\\EclipseLocator.txt';
+EclipseLocator1.OccultingBodies = {Earth, Luna};
+EclipseLocator1.InputEpochFormat = 'TAIModJulian';
+EclipseLocator1.InitialEpoch = '21545';
+EclipseLocator1.StepSize = 10;
+EclipseLocator1.FinalEpoch = '21545.138';
+EclipseLocator1.UseLightTimeDelay = true;
+EclipseLocator1.UseStellarAberration = true;
+EclipseLocator1.WriteReport = true;
+EclipseLocator1.RunMode = Automatic;
+EclipseLocator1.UseEntireInterval = true;
+EclipseLocator1.EclipseTypes = {'Umbra'};
+
+Create ContactLocator ContactLocator1;
+ContactLocator1.Target = MySat;
+ContactLocator1.Filename = 'C:\\Users\\giord\\Documents\\Progetti\\GMAT_scenarios\\GMAT-Scenarios\\S02_LEOP\\output\\ContactLocator.txt';
+ContactLocator1.InputEpochFormat = 'TAIModJulian';
+ContactLocator1.InitialEpoch = '21545';
+ContactLocator1.StepSize = 600;
+ContactLocator1.FinalEpoch = '21545.138';
+ContactLocator1.UseLightTimeDelay = true;
+ContactLocator1.UseStellarAberration = true;
+ContactLocator1.WriteReport = true;
+ContactLocator1.RunMode = Automatic;
+ContactLocator1.UseEntireInterval = true;
+ContactLocator1.Observers = {Betzdorf, Fucino, Perth, Paumalu};
+ContactLocator1.LightTimeDirection = Transmit;
+ContactLocator1.LeftJustified = false;
+ContactLocator1.ReportPrecision = 6;
+ContactLocator1.ReportFormat = 'Legacy';
+ContactLocator1.IntervalStepSize = 0;
+ContactLocator1.ReportTimeFormat = 'UTCGregorian';
+
+%----------------------------------------
+%---------- Mission Sequence
+%----------------------------------------
+
+BeginMissionSequence;
+
+
+RunSimulator Sim;
+
+Propagate DefaultProp(MySat) {MySat.ElapsedDays = 1.0};
