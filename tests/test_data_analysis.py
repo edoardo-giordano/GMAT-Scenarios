@@ -4,7 +4,7 @@ import os
 import pandas as pd
 import pytest
 
-from src.data_analysis import parse_locator_report, compute_gap_statistics
+from astro_tools.data_analysis import parse_locator_report, compute_gap_statistics
 
 fixtures_dir = os.path.join(os.path.dirname(__file__), "fixtures")
 

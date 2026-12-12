@@ -2,7 +2,7 @@
 
 import os
 import pandas as pd
-from src.data_analysis import *
+from astro_tools.data_analysis import *
 from S02_LEOP.leop_config import T0, station_names
 from tabulate import tabulate
 

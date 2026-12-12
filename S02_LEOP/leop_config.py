@@ -1,7 +1,7 @@
 # This script configures the LEOP scenario
 
 import pandas as pd
-from src.ground_stations import ground_stations_data
+from astro_tools.ground_stations import ground_stations_data
 
 # --- Injection epoch (UTC) ---
 year    = 2026

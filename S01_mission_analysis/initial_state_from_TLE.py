@@ -2,8 +2,8 @@
 
 import os
 from pathlib import Path
-from src.astrodynamics import TLE_reader, IC_epoch
-from src.script_tools import *
+from astro_tools.astrodynamics import TLE_reader, IC_epoch
+from astro_tools.script_tools import *
 
 
 ground_stations = {
