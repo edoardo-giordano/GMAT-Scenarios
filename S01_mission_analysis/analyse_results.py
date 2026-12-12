@@ -3,7 +3,7 @@
 import os
 import numpy as np
 import pandas as pd
-from src.data_analysis import *
+from astro_tools.data_analysis import *
 
 def data_analyser(output_dir:str, contact_filepath:str, eclipse_filepath:str):
 

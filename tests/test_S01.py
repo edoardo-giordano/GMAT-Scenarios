@@ -3,7 +3,7 @@
 import pytest
 import numpy as np
 
-from src.astrodynamics import *
+from astro_tools.astrodynamics import *
 from S01_mission_analysis.initial_state_from_TLE import *
 
 # ------------------------------------------------------------

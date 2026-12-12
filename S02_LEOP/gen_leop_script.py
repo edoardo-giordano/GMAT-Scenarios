@@ -2,8 +2,8 @@
 
 import os
 from pathlib import Path
-from src.script_tools import *
-from src.astrodynamics import jd_from_date
+from astro_tools.script_tools import *
+from astro_tools.astrodynamics import jd_from_date
 from S02_LEOP.leop_config import epoch, stations, nominal_state_GTO
 
 # GS dictionary

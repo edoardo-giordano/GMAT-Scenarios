@@ -3,7 +3,7 @@
 import pytest
 import numpy as np
 
-from src.astrodynamics import *
+from astro_tools.astrodynamics import *
 
 # --------------------------------- 
 #   TLE reader tests 
